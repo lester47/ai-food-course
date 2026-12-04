@@ -6,8 +6,8 @@ function reply(body,status=200,type='application/json; charset=utf-8',headers={}
 const validItem=g=>g&&/^0[1-6]$/.test(g.group)&&['deploying','published','withdrawn'].includes(g.status)&&typeof g.title==='string'&&g.title.length<=80&&typeof g.theme==='string'&&g.theme.length<=80&&/^[a-f0-9]{40}$/.test(g.commit)&&/^[a-f0-9]{64}$/.test(g.digest)&&/^[a-zA-Z0-9_-]{8,100}$/.test(g.versionId)&&Number.isInteger(g.version)&&g.version>0;
 const publishedItem=g=>g.status==='published'?g:g.status==='deploying'&&validItem(g.previous)&&g.previous.status==='published'&&g.previous.group===g.group?g.previous:null;
 async function catalog(env,fetcher){
-  const url=`https://raw.githubusercontent.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/main/catalog.json?t=${Math.floor(Date.now()/3000)}`;
-  const response=await fetcher(url,{headers:{'Cache-Control':'no-cache'},cf:{cacheTtl:0}});
+  const url=`https://raw.githubusercontent.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/main/catalog.json?t=${crypto.randomUUID()}`;
+  const response=await fetcher(url,{headers:{'Cache-Control':'no-cache'},cache:'no-store',cf:{cacheTtl:0}});
   if(!response.ok)throw Error('catalog unavailable');
   const data=await response.json();if(data.schema!==1||!Array.isArray(data.groups))throw Error('invalid catalog');
   return data.groups.filter(validItem);
@@ -16,7 +16,7 @@ const landing=`<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta n
 export async function handleRequest(request,env,fetcher=fetch){
   const url=new URL(request.url),path=url.pathname;
   if(!['GET','HEAD'].includes(request.method))return reply({error:'method not allowed'},405);
-  if(path==='/health')return reply({ok:true,service:'liyu-student-games',isolation:'opaque-sandbox',writes:false});
+  if(path==='/health')return reply({ok:true,service:'liyu-student-games',isolation:'opaque-sandbox',writes:false,build:'2026-12-05-catalog-fresh'});
   if(path==='/')return reply(landing,200,'text/html; charset=utf-8',{'Content-Security-Policy':"default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'none'; frame-ancestors 'none'"});
   if(!['/catalog.json'].includes(path)&&!/^\/group0[1-6]\/(?:index\.html|version\.json)?$/.test(path)&&!/^\/qr\/group0[1-6]\.svg$/.test(path))return reply({error:'not found'},404);
   let groups;try{groups=await catalog(env,fetcher);}catch{return reply({error:'作品清單暫時無法取得'},503);}
