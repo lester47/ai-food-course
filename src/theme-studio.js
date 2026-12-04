@@ -8,7 +8,58 @@ function validate(d){if(!d||d.version!==1||!d.values||!Array.isArray(d.towns)||d
 let startup='';try{const raw=localStorage.getItem(KEY);if(raw)data=validate(JSON.parse(raw));}catch{startup='無法讀取本機草稿；請匯入備份，或重新填寫。';}
 function input(k){const f=fields.find(f=>f[0]===k);return `<label class="studio-field"><span>${f[1]}</span>${k==='date'?`<input type="date" data-key="${k}" value="${esc(data.values[k])}">`:`<textarea data-key="${k}" maxlength="2000" rows="${['mission','learning','sources','pitch'].includes(k)?3:2}" placeholder="${esc(f[2])}">${esc(data.values[k])}</textarea>`}</label>`;}
 const section=(label,title,body)=>`<section class="studio-card"><div class="studio-kicker">${label}</div><h2>${title}</h2>${body}</section>`;
-function render(){ $('#studio-app').innerHTML=`<div class="studio-top"><a href="../index.html">AI 食農大使 · 回課程</a><span>討論・設計・一起實現</span></div><main class="studio-main"><section class="studio-hero"><div class="studio-kicker">小組遊戲設計工作室</div><h1>我們的世界，<br><em>我們來設計。</em></h1><p>把喜歡的主題變成領地戰。先一起討論，再讓紅綠競賽走進你們的世界。</p><div class="studio-tags"><span>自由選主題</span><span>先做 6 個領地</span><span>每人輪流操作</span></div></section><aside class="studio-rule"><strong>共同遊戲機制</strong><p>紅綠競賽 → 本局勝方取得一次攻占權 → 選擇未占領的領地 → 記錄歸屬 → 下一局保留領地</p><small>先到 20 步為本局勝方。主題、故事與領地內容由你們決定。</small></aside><div class="studio-toolbar"><button type="button" id="preview">預覽成果</button><button type="button" class="secondary" id="blank">空白 A4 設計單</button><a class="button secondary" href="./theme-design-a4.pdf" download>下載空白 PDF</a><span id="status" role="status" aria-live="polite">${esc(startup||'草稿會自動存在這台裝置的瀏覽器。')}</span></div><form id="design-form">${section('一起出發','先認識我們這一組',`<div class="studio-grid">${input('group')}${input('date')}</div>${input('roles')}`)}${section('主題提案','你們想打造什麼世界？',`<p class="studio-tip">先每人提一個想法，再選出大家有興趣、找得到資料、做得完的主題。</p><div class="studio-grid">${input('title')}${input('theme')}${input('players')}${input('mission')}</div>${input('learning')}`)}${section('領地設計','六個據點，六個發現',`<p class="studio-tip">領地可以是島嶼、星球、美食據點或校園角落。每個地方都放進一項知識。</p><div class="studio-town-grid">${data.towns.map((t,i)=>`<fieldset><legend>領地 ${i+1}</legend><label>領地名稱<input data-town="${i}" data-prop="name" maxlength="100" value="${esc(t.name)}"></label><label>玩家會認識什麼？<textarea data-town="${i}" data-prop="knowledge" maxlength="500" rows="3">${esc(t.knowledge)}</textarea></label></fieldset>`).join('')}</div>`)}${section('模組串接','把競賽結果交給領地',`${input('handoff')}${input('effect')}${input('rules')}<div class="studio-checks">${checks.map((c,i)=>`<label><input type="checkbox" data-check="${i}" ${data.checks[i]?'checked':''}>${c}</label>`).join('')}</div><p class="studio-tip">實作並測試通過後才勾選；現在可以先討論怎麼測。</p>`)}${section('草圖與證據','把紙上的點子帶進來',`<p class="studio-tip">拍下設計單或草圖，或從相簿加入圖片。最多 3 張；請以作品為主，避免拍入同學姓名與臉部。</p><label class="studio-upload">拍攝草圖<input id="camera" type="file" accept="image/*" capture="environment"></label><label class="studio-upload">從相簿選取<input id="photos" type="file" accept="image/*" multiple></label><div id="photo-list" class="studio-photos"></div>${input('sources')}`)}${section('準備發表','用一分鐘介紹你們的世界',input('pitch'))}</form><section class="studio-card studio-save"><h2>把今天的討論帶走</h2><p>先下載備份，換平板時匯入即可繼續編輯。這個頁面不會自動交作業，也不會同步到其他裝置。</p><div class="studio-buttons"><button id="png">下載成果圖片</button><button id="print" class="secondary">列印／另存 PDF</button><button id="backup" class="secondary">下載可編輯備份</button><label class="studio-upload">匯入備份<input id="restore" type="file" accept=".json,application/json"></label><button id="clear" class="secondary">清空這份草稿</button></div><p class="studio-tip">iPad 可在列印預覽用雙指放大，再按分享儲存 PDF；圖片也可開啟後長按儲存。離開共用平板前，先下載備份再清空草稿。</p></section><footer class="studio-footer">小組共創 · 主題自由，規則清楚，知識有來源。</footer></main><dialog id="preview-dialog"><div class="studio-dialog-tools"><button id="close-preview">繼續編輯</button></div><div id="report-preview"></div></dialog><div id="print-area"></div>`;bind();photos();}
+function render(){ $('#studio-app').innerHTML=`<div class="studio-top"><a href="../index.html">AI 食農大使 · 回課程</a><span>討論・設計・一起實現</span></div><main class="studio-main"><section class="studio-hero"><div class="studio-kicker">小組遊戲設計工作室</div><h1>我們的世界，<br><em>我們來設計。</em></h1><p>把喜歡的主題變成領地戰。先一起討論，再讓紅綠競賽走進你們的世界。</p><div class="studio-tags"><span>自由選主題</span><span>先做 6 個領地</span><span>每人輪流操作</span></div></section><aside class="studio-rule"><strong>共同遊戲機制</strong><p>紅綠競賽 → 本局勝方取得一次攻占權 → 選擇未占領的領地 → 記錄歸屬 → 下一局保留領地</p><small>先到 20 步為本局勝方。主題、故事與領地內容由你們決定。</small></aside><div class="studio-toolbar"><button type="button" id="preview">預覽成果</button><button type="button" class="secondary" id="blank">空白 A4 設計單</button><a class="button secondary" href="./theme-design-a4.pdf" download>下載空白 PDF</a><span id="status" role="status" aria-live="polite">${esc(startup||'草稿會自動存在這台裝置的瀏覽器。')}</span></div><form id="design-form">${section('一起出發','先認識我們這一組',`<div class="studio-grid">${input('group')}${input('date')}</div>${input('roles')}`)}${section('主題提案','你們想打造什麼世界？',`<p class="studio-tip">先每人提一個想法，再選出大家有興趣、找得到資料、做得完的主題。</p><div class="studio-grid">${input('title')}${input('theme')}${input('players')}${input('mission')}</div>${input('learning')}`)}${section('領地設計','六個據點，六個發現',`<p class="studio-tip">領地可以是島嶼、星球、美食據點或校園角落。每個地方都放進一項知識。</p><div class="studio-town-grid">${data.towns.map((t,i)=>`<fieldset><legend>領地 ${i+1}</legend><label>領地名稱<input data-town="${i}" data-prop="name" maxlength="100" value="${esc(t.name)}"></label><label>玩家會認識什麼？<textarea data-town="${i}" data-prop="knowledge" maxlength="500" rows="3">${esc(t.knowledge)}</textarea></label></fieldset>`).join('')}</div>`)}${section('模組串接','把競賽結果交給領地',`${input('handoff')}${input('effect')}${input('rules')}<div class="studio-checks">${checks.map((c,i)=>`<label><input type="checkbox" data-check="${i}" ${data.checks[i]?'checked':''}>${c}</label>`).join('')}</div><p class="studio-tip">實作並測試通過後才勾選；現在可以先討論怎麼測。</p>`)}${section('草圖與證據','把紙上的點子帶進來',`<p class="studio-tip">拍下設計單或草圖，或從相簿加入圖片。最多 3 張；請以作品為主，避免拍入同學姓名與臉部。</p><label class="studio-upload">拍攝草圖<input id="camera" type="file" accept="image/*" capture="environment"></label><label class="studio-upload">從相簿選取<input id="photos" type="file" accept="image/*" multiple></label><div id="photo-list" class="studio-photos"></div>${input('sources')}`)}${section('準備發表','用一分鐘介紹你們的世界',input('pitch'))}</form><section class="studio-card studio-save"><h2>把今天的討論帶走</h2><p>先下載備份，換平板時匯入即可繼續編輯。這個頁面不會自動交作業，也不會同步到其他裝置。</p><div class="studio-buttons"><button id="png">下載成果圖片</button><button id="print" class="secondary">列印／另存 PDF</button><button id="backup" class="secondary">下載可編輯備份</button><label class="studio-upload">匯入備份<input id="restore" type="file" accept=".json,application/json"></label><button id="clear" class="secondary">清空這份草稿</button></div><p class="studio-tip">iPad 可在列印預覽用雙指放大，再按分享儲存 PDF；圖片也可開啟後長按儲存。離開共用平板前，先下載備份再清空草稿。</p></section><footer class="studio-footer">小組共創 · 主題自由，規則清楚，知識有來源。</footer></main><dialog id="preview-dialog"><div class="studio-dialog-tools"><button id="close-preview">繼續編輯</button></div><div id="report-preview"></div></dialog><div id="print-area"></div>`;bind();photos();setupSteps();}
+
+const stepNames=['小組分工','主題提案','領地設計','競賽串接','草圖與來源','準備發表','儲存成果'];
+let currentStep=0;
+try{const remembered=Number(sessionStorage.getItem('territory-design-step'));if(Number.isInteger(remembered)&&remembered>=0&&remembered<stepNames.length)currentStep=remembered;}catch{}
+function setupSteps(){
+  const form=$('#design-form');
+  form.append($('.studio-save'));
+  [...form.children].forEach((panel,i)=>{
+    panel.id='studio-panel-'+i;
+    panel.setAttribute('role','tabpanel');
+    panel.setAttribute('aria-labelledby','studio-tab-'+i);
+    panel.querySelector('h2').tabIndex=-1;
+  });
+  const navigation=document.createElement('div');
+  navigation.className='studio-step-navigation';
+  navigation.innerHTML=`<div class="studio-step-summary"><strong id="step-position" aria-live="polite"></strong><span>可按頁簽跳到任何步驟，內容會保留。</span></div><div class="studio-step-tabs" role="tablist" aria-label="設計單步驟">${stepNames.map((name,i)=>`<button type="button" role="tab" id="studio-tab-${i}" aria-controls="studio-panel-${i}" data-step="${i}"><span>${i+1}</span>${name}</button>`).join('')}</div>`;
+  form.before(navigation);
+  const controls=document.createElement('div');
+  controls.className='studio-step-controls';
+  controls.innerHTML='<button type="button" class="secondary" id="step-back">上一步</button><span id="step-caption"></span><button type="button" id="step-next">下一步</button>';
+  form.after(controls);
+  navigation.querySelectorAll('[data-step]').forEach((tab,i)=>{
+    tab.onclick=()=>selectStep(i,true);
+    tab.onkeydown=e=>{
+      let next=i;
+      if(e.key==='ArrowRight')next=(i+1)%stepNames.length;
+      else if(e.key==='ArrowLeft')next=(i+stepNames.length-1)%stepNames.length;
+      else if(e.key==='Home')next=0;
+      else if(e.key==='End')next=stepNames.length-1;
+      else return;
+      e.preventDefault();selectStep(next);$('#studio-tab-'+next).focus();
+    };
+  });
+  $('#step-back').onclick=()=>selectStep(currentStep-1,true);
+  $('#step-next').onclick=()=>selectStep(currentStep+1,true);
+  selectStep(currentStep);
+}
+function selectStep(index,focus=false){
+  if(index<0||index>=stepNames.length)return;
+  if(saveTimer)save();
+  currentStep=index;
+  try{sessionStorage.setItem('territory-design-step',String(index));}catch{}
+  document.querySelectorAll('#design-form>[role="tabpanel"]').forEach((panel,i)=>{panel.hidden=i!==index;});
+  document.querySelectorAll('.studio-step-tabs [role="tab"]').forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;});
+  $('#step-position').textContent=`第 ${index+1} 步，共 ${stepNames.length} 步`;
+  $('#step-caption').textContent=stepNames[index];
+  $('#step-back').disabled=index===0;
+  $('#step-next').hidden=index===stepNames.length-1;
+  if(focus){const heading=$('#studio-panel-'+index+' h2');heading.focus({preventScroll:true});$('.studio-step-navigation').scrollIntoView({behavior:'auto',block:'start'});}
+}
+
 function status(s){$('#status').textContent=s;}
 function save(){clearTimeout(saveTimer);try{localStorage.setItem(KEY,JSON.stringify(data));status('已儲存在此裝置 · '+new Date().toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit'}));}catch{status('此裝置無法儲存草稿，請立即下載可編輯備份。');}}
 function bind(){ $('#design-form').addEventListener('submit',e=>e.preventDefault());$('#design-form').addEventListener('input',e=>{const t=e.target;if(t.dataset.key)data.values[t.dataset.key]=t.value;if(t.dataset.town!==undefined)data.towns[+t.dataset.town][t.dataset.prop]=t.value;if(t.dataset.check!==undefined)data.checks[+t.dataset.check]=t.checked;clearTimeout(saveTimer);saveTimer=setTimeout(save,300);});$('#photos').onchange=addPhotos;$('#camera').onchange=addPhotos;$('#preview').onclick=()=>{$('#report-preview').innerHTML=report(false);$('#preview-dialog').showModal();};$('#close-preview').onclick=()=>$('#preview-dialog').close();$('#blank').onclick=()=>print(true);$('#print').onclick=()=>print(false);$('#backup').onclick=()=>download(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),filename()+'.json');$('#restore').onchange=restore;$('#clear').onclick=()=>{if(confirm('已下載備份了嗎？確定要清空這台裝置上的草稿與照片？')){data=empty();save();render();status('已清空草稿。');}};$('#png').onclick=exportPNG;}

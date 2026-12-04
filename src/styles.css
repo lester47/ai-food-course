@@ -450,3 +450,36 @@ header nav .nav-race{background:#fde8e4;color:#8f2a1f;font-weight:700}
 @media(max-width:800px){.studio-town-grid{grid-template-columns:1fr 1fr}.studio-main{padding-top:20px}.studio-card{padding:22px}.studio-grid{gap:12px}}
 @media(max-width:540px){.studio-top span{display:none}.studio-grid,.studio-town-grid,.studio-checks{grid-template-columns:1fr}.studio-card{padding:20px 16px}.studio-rule{padding:20px}.studio-toolbar button,.studio-toolbar a{flex:1}.studio-buttons>*{width:100%}.studio-sheet{padding:18px}.studio-sheet h1{font-size:26px}.studio-hero h1{letter-spacing:-1px}}
 @media print{@page{size:A4 portrait;margin:12mm}body.studio{background:var(--studio-paper);font-family:'Microsoft JhengHei',sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}body.studio #studio-app>*:not(#print-area){display:none!important}body.studio #print-area{display:block!important}.studio-sheet{margin:0;padding:0;break-after:page;box-shadow:none}.studio-sheet:last-child{break-after:auto}.studio-sheet h1{font-size:27px}.studio-sheet-head{font-size:12px;padding-bottom:6px}.studio-sheet-head b{font-size:22px}.studio-sheet-sub{font-size:12px;margin-bottom:12px}.studio-sheet .studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.studio-answer{margin-bottom:10px}.studio-answer h3{font-size:12px;padding:5px 10px}.studio-answer>div{font-size:12px;padding:7px 10px;min-height:40px}.studio-sheet table{font-size:11px;margin:10px 0}.studio-sheet th,.studio-sheet td{padding:6px}.studio-sheet-checks{font-size:10px}.studio-sheet-note{font-size:10px;padding:9px 12px;margin-top:10px}.studio-sketch{min-height:115px;margin:10px 0;font-size:11px}.studio-blank .studio-answer>div{min-height:55px;background:repeating-linear-gradient(transparent,transparent 26px,var(--studio-border) 27px,transparent 28px)}.studio-blank .studio-sheet:first-child .studio-answer>div{min-height:65px}.studio-blank .studio-sheet:first-child>.studio-grid:first-of-type .studio-answer>div{min-height:35px}.studio-blank .studio-sketch{height:130px}.studio-sheet tr{break-inside:avoid}.studio-sheet .studio-sketch img{max-height:160mm;width:auto;max-width:100%}}
+
+/* 分頁設計單：隔離共用 form 樣式，每次只顯示一個步驟。 */
+.studio #design-form{display:block;width:100%;min-width:0;margin:0;padding:0}
+.studio #design-form>[role=tabpanel]{width:100%;min-width:0;margin:0}
+.studio #design-form>[role=tabpanel][hidden]{display:none!important}
+.studio .studio-hero{padding:12px 0 20px}
+.studio .studio-hero h1{font-size:clamp(32px,4vw,46px);line-height:1.3}
+.studio .studio-hero h1 br{display:none}
+.studio .studio-hero p{margin-top:12px;max-width:none;font-size:16px}
+.studio .studio-tags{margin-top:14px}
+.studio .studio-rule{padding:16px 24px}
+.studio .studio-rule p{font-size:16px}
+.studio .studio-toolbar{margin:18px 0}
+.studio-step-navigation{margin:12px 0 20px;scroll-margin-top:16px}
+.studio-step-summary{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.studio-step-summary strong{color:var(--green);font-size:16px}
+.studio-step-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.studio-step-tabs button{min-width:0;padding:12px 7px;gap:8px;border-color:var(--studio-border);background:var(--studio-paper);color:var(--ink);line-height:1.5;font-size:15px;flex-direction:column;border-radius:12px}
+.studio-step-tabs button>span{display:grid;place-items:center;border:1px solid var(--studio-border);border-radius:50%;width:28px;height:28px;font-size:14px}
+.studio-step-tabs button[aria-selected=true]{background:var(--green);border-color:var(--green);color:var(--studio-paper);box-shadow:var(--studio-shadow)}
+.studio-step-tabs button[aria-selected=true]>span{border-color:var(--studio-paper)}
+.studio-step-tabs button:hover{border-color:var(--studio-purple)}
+.studio-step-controls{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;padding:16px 0}
+.studio-step-controls span{font-size:15px;color:var(--muted)}
+.studio-step-controls [hidden]{display:none!important}
+.studio #design-form .studio-grid>*{min-width:0}
+.studio #design-form .studio-town-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio #design-form label{white-space:normal;word-break:normal}
+.studio #design-form .studio-field>span{font-size:17px}
+.studio #design-form textarea{min-height:110px}
+.studio #design-form h2:focus{outline:none}
+@media(max-width:1000px){.studio-step-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}.studio-step-tabs button{flex-direction:row;flex-wrap:wrap;padding:10px 8px}}
+@media(max-width:540px){.studio-step-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.studio-step-tabs button{justify-content:flex-start;font-size:14px;padding:10px 12px}.studio-step-tabs button>span{flex-shrink:0}.studio #design-form .studio-town-grid{grid-template-columns:1fr}.studio-step-controls{gap:10px}.studio-step-controls button{padding:10px 16px}.studio .studio-hero h1 br{display:block}}
