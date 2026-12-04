@@ -114,7 +114,9 @@ function adminUnpublish(data){requireTeacher_();return locked_(function(){
   var r=record_(item.versionId);r.status='withdrawing';event_(r,'withdrawal_requested');saveRecord_(r);r=verifyWithdrawal_(r);return {ok:r.status==='withdrawn',message:r.status==='withdrawn'?'已確認原網址停止公開；GitHub 歷史仍可能保留。':'已送出下架，正式網址仍在確認中，請稍後重新確認。'};
 });}
 function verifyWithdrawal_(r){try{var response=UrlFetchApp.fetch(settings_().base+'/group'+r.group+'/?t='+Date.now(),{muteHttpExceptions:true});if(response.getResponseCode()===410){r.status='withdrawn';event_(r,'withdrawn');saveRecord_(r);}}catch(_){}return r;}
-// 僅供教師在 Apps Script 編輯器執行；不會回傳或列印憑證。
+// 編輯器不列出底線結尾函式，提供後端驗證教師身分的初始化入口。
+function initializePublisher(){requireTeacher_();return setupPublisher_();}
+// 僅供授權教師初始化；不會回傳或列印憑證。
 function setupPublisher_(){
   var p=properties_();if(!p.getProperty('QUEUE_FOLDER_ID'))p.setProperty('QUEUE_FOLDER_ID',DriveApp.createFolder('鯉魚創客作品_私有待審核').getId());
   if(!p.getProperty('TEACHER_EMAILS')){var email=Session.getEffectiveUser().getEmail();if(email)p.setProperty('TEACHER_EMAILS',email);}
