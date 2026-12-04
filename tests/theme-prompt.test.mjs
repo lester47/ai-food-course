@@ -1,0 +1,8 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeThemePrompt} from '../src/services/theme-prompt.js';
+const sample=()=>({values:{group:'私人的小組名稱',roles:'私人的分工姓名',date:'2026-12-04',title:'海洋守護戰',theme:'海洋生態',players:'海洋調查員',mission:'探索潮間帶',learning:'認識棲地',handoff:'接收勝方',effect:'顯示隊名與圖案',rules:'先取得四個領地',sources:'老師提供的參考書',pitch:'一起保護海洋',notes:'保留原本的競賽'},towns:Array.from({length:6},(_,i)=>({name:'棲地'+i,knowledge:'認識生物'+i})),photos:[],checks:Array(6).fill(false)});
+test('提示詞帶入小組設計、串接與測試要求，不包含組員分工個資',()=>{const d=sample(),r=makeThemePrompt(d);assert.equal(r.missing.length,0);for(const s of ['海洋守護戰','海洋生態','棲地5','先取得四個領地','一次攻占權','同一局勝負訊息重送','原程式或實際訊息格式'])assert.ok(r.text.includes(s),s);for(const s of [d.values.group,d.values.roles,d.values.date])assert.ok(!r.text.includes(s));});
+test('缺漏保留待討論標記，回饋指向正確步驟',()=>{const d=sample();d.values.rules='  ';d.towns[2].knowledge='';const r=makeThemePrompt(d);assert.deepEqual(r.missing,[{label:'整場勝利條件',step:3},{label:'領地 3 的知識',step:2}]);assert.ok(r.text.includes('【待查證與補充】'));assert.ok(r.text.includes('【尚未填寫：請先詢問我們】'));});
+test('照片僅提醒另外附上，不把照片資料或已看圖的宣稱放進提示詞',()=>{const d=sample();d.photos=['data:image/jpeg;base64,secret'];const r=makeThemePrompt(d);assert.ok(r.text.includes('1 張草圖照片'));assert.ok(r.text.includes('照片不包含在這段文字裡'));assert.ok(!r.text.includes('base64'));});
+test('空白設計不會自動虛構領地知識或宣稱已通過測試',()=>{const d=sample();d.values={};d.towns=Array.from({length:6},()=>({name:'',knowledge:''}));const r=makeThemePrompt(d);assert.equal(r.missing.length,15);assert.ok(r.text.includes('不要虛構來源'));assert.ok(r.text.includes('另外測試'));assert.ok(!r.text.includes('測試全部通過'));});
