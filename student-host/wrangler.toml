@@ -1,0 +1,12 @@
+name = "liyu-student-games"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+GITHUB_OWNER = "lester47"
+GITHUB_REPO = "student-games"
+COURSE_ORIGIN = "https://lester47.github.io"
+
+[observability]
+enabled = false
