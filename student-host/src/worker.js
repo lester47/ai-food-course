@@ -27,4 +27,5 @@ export async function handleRequest(request,env,fetcher=fetch){
   if(path.endsWith('/version.json'))return reply({group,version:item.version,versionId:item.versionId,digest:item.digest,status:item.status},200,undefined,cors);
   return new Response(request.method==='HEAD'?null:bytes,{headers:{...baseHeaders,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':GAME_CSP,'Permissions-Policy':'camera=(), microphone=(), geolocation=(), usb=(), serial=()','X-Work-Version':item.versionId,'X-Work-Digest':item.digest}});
 }
-export default {fetch:handleRequest};
+// Cloudflare 的第三參數是 ExecutionContext，不是測試用 fetcher。
+export default {fetch(request,env){return handleRequest(request,env);}};
