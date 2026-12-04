@@ -1,0 +1,31 @@
+name: 部署學生作品獨立試玩網域
+on:
+  push:
+    branches: [main]
+    paths: ['student-host/**', 'src/vendor/qrcode.mjs', '.github/workflows/student-host.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: student-host
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: race-server
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: cd .. && npm test
+      - run: npx wrangler deploy --config ../student-host/wrangler.toml --dry-run
+      - name: 部署獨立網域
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: npx wrangler deploy --config ../student-host/wrangler.toml
