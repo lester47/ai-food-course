@@ -1,7 +1,7 @@
 import {mkdir,rm,cp,readFile,writeFile,readdir} from 'node:fs/promises';
 const root=new URL('../',import.meta.url),dist=new URL('dist/',root);
 await rm(dist,{recursive:true,force:true});await mkdir(dist,{recursive:true});
-for(const name of ['index.html','src','docs','race','theme-studio','theme-demo'])await cp(new URL(name,root),new URL(name,dist),{recursive:true});
+for(const name of ['index.html','src','docs','race','theme-studio','theme-demo','world-travel'])await cp(new URL(name,root),new URL(name,dist),{recursive:true});
 await cp(new URL('public/',root),dist,{recursive:true});
 await writeFile(new URL('.nojekyll',dist),'');
 // 版本號：每次建置不同，強制瀏覽器抓最新的 JS／CSS，避免看到舊版設定
