@@ -100,6 +100,7 @@ function adminReview(data){requireTeacher_();return locked_(function(){
   try{
     var result=github_('contents/'+path,'put',body);r.version=(old?old.version:0)+1;r.versionId=r.id;r.commit=result.commit.sha;r.url=s.base+'/group'+r.group+'/';
     var item={group:r.group,title:r.title,theme:r.theme,version:r.version,versionId:r.id,commit:r.commit,digest:r.digest,updatedAt:now_(),status:'deploying'};
+    var stable=old&&(old.status==='published'?old:old.previous&&old.previous.status==='published'?old.previous:null);if(stable){item.previous=JSON.parse(JSON.stringify(stable));delete item.previous.previous;}
     catalog.data.groups=catalog.data.groups.filter(function(g){return g.group!==r.group;});catalog.data.groups.push(item);writeCatalog_(catalog,'Stage group '+r.group+' version '+r.version);
     r.status='deploying';event_(r,'approved');saveRecord_(r);return publicRecord_(verifyPublication_(r));
   }catch(_){r.status='publish_failed';event_(r,'publish_failed');saveRecord_(r);throw Error('這次尚未完成發布。原公開版本保留，請老師檢查 GitHub 設定後重試。');}
