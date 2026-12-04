@@ -6,8 +6,8 @@ function reply(body,status=200,type='application/json; charset=utf-8',headers={}
 const validItem=g=>g&&/^0[1-6]$/.test(g.group)&&['deploying','published','withdrawn'].includes(g.status)&&typeof g.title==='string'&&g.title.length<=80&&typeof g.theme==='string'&&g.theme.length<=80&&/^[a-f0-9]{40}$/.test(g.commit)&&/^[a-f0-9]{64}$/.test(g.digest)&&/^[a-zA-Z0-9_-]{8,100}$/.test(g.versionId)&&Number.isInteger(g.version)&&g.version>0;
 const publishedItem=g=>g.status==='published'?g:g.status==='deploying'&&validItem(g.previous)&&g.previous.status==='published'&&g.previous.group===g.group?g.previous:null;
 async function catalog(env,fetcher){
-  const url=`https://raw.githubusercontent.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/main/catalog.json?t=${crypto.randomUUID()}`;
-  const response=await fetcher(url,{headers:{'Cache-Control':'no-cache'},cf:{cacheTtl:0}});
+  const url=`https://raw.githubusercontent.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/refs/heads/main/catalog.json?t=${crypto.randomUUID()}`;
+  const response=await fetcher(url,{headers:{'Cache-Control':'no-cache','Pragma':'no-cache'},cf:{cacheTtl:-1,cacheEverything:false}});
   if(!response.ok)throw Error('catalog unavailable');
   const data=await response.json();if(data.schema!==1||!Array.isArray(data.groups))throw Error('invalid catalog');
   return data.groups.filter(validItem);
