@@ -7,7 +7,7 @@ const validItem=g=>g&&/^0[1-6]$/.test(g.group)&&['deploying','published','withdr
 const publishedItem=g=>g.status==='published'?g:g.status==='deploying'&&validItem(g.previous)&&g.previous.status==='published'&&g.previous.group===g.group?g.previous:null;
 async function catalog(env,fetcher){
   const url=`https://raw.githubusercontent.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/main/catalog.json?t=${crypto.randomUUID()}`;
-  const response=await fetcher(url,{headers:{'Cache-Control':'no-cache'},cache:'no-store',cf:{cacheTtl:0}});
+  const response=await fetcher(url,{headers:{'Cache-Control':'no-cache'},cf:{cacheTtl:0}});
   if(!response.ok)throw Error('catalog unavailable');
   const data=await response.json();if(data.schema!==1||!Array.isArray(data.groups))throw Error('invalid catalog');
   return data.groups.filter(validItem);
@@ -32,3 +32,4 @@ export async function handleRequest(request,env,fetcher=fetch){
 }
 // Cloudflare 的第三參數是 ExecutionContext，不是測試用 fetcher。
 export default {fetch(request,env){return handleRequest(request,env);}};
+
