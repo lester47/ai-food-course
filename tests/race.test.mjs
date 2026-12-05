@@ -269,7 +269,7 @@ test('課程頁：存在、有入口連結、不含參考程式碼', async () =>
 test('第 3 週頁面有雙人競賽課程入口', async () => {
   const { readFile } = await import('node:fs/promises');
   const app = await readFile('src/app.js', 'utf8');
-  assert.match(app, /w\.id==='w3'\?`<div class="panel game-callout race-callout">[^`]*href="\.\/race\/lesson\.html"/);
+  assert.match(app, /w3:'[^\n]*href="\.\/race\/lesson\.html"[^\n]*href="\.\/race\/"/);
 });
 
 test('第 2 週含一板雙隊、第 3 週是雙人競賽，兩週皆為完整 PBL 格式', async () => {
