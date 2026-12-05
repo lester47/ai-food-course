@@ -10,7 +10,7 @@ function doGet(e){
 function properties_(){return PropertiesService.getScriptProperties();}
 function locked_(fn){var lock=LockService.getScriptLock();if(!lock.tryLock(15000))throw Error('其他作品正在處理，請稍後再試。');try{return fn();}finally{lock.releaseLock();}}
 function now_(){return new Date().toISOString();}
-function group_(value){var g=String(value||'');if(!/^0[1-6]$/.test(g))throw Error('請選擇第一組至第六組。');return g;}
+function group_(value){var g=String(value||'');if(!/^0[1-8]$/.test(g))throw Error('請選擇第一組至第八組。');return g;}
 function text_(value,label,max){var s=String(value||'').trim();if(!s||s.length>max||/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(s))throw Error(label+'格式不正確。');return s;}
 function sha_(value){return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value).map(function(b){return ('0'+((b+256)%256).toString(16)).slice(-2);}).join('');}
 function sameSecret_(a,b){var x=sha_(String(a)),y=sha_(String(b)),diff=0;for(var i=0;i<x.length;i++)diff|=x.charCodeAt(i)^y.charCodeAt(i);return diff===0;}
@@ -30,10 +30,10 @@ function settings_(){
   return {owner:owner,repo:repo,token:token,base:base};
 }
 function folder_(){var id=properties_().getProperty('QUEUE_FOLDER_ID');if(!id)throw Error('老師尚未初始化收件資料夾。');return DriveApp.getFolderById(id);}
-function recordFile_(id){if(!/^0[1-6]-[A-Za-z0-9_-]{8,80}$/.test(String(id||'')))throw Error('提交編號不正確。');var files=folder_().getFilesByName(id+'.json');return files.hasNext()?files.next():null;}
+function recordFile_(id){if(!/^0[1-8]-[A-Za-z0-9_-]{8,80}$/.test(String(id||'')))throw Error('提交編號不正確。');var files=folder_().getFilesByName(id+'.json');return files.hasNext()?files.next():null;}
 function record_(id){var f=recordFile_(id);if(!f)throw Error('找不到這份提交。');return JSON.parse(f.getBlob().getDataAsString('UTF-8'));}
 function saveRecord_(record){var f=recordFile_(record.id),json=JSON.stringify(record);if(f)f.setContent(json);else folder_().createFile(record.id+'.json',json,'application/json');}
-function records_(){var files=folder_().getFiles(),all=[];while(files.hasNext()){var f=files.next();if(/^0[1-6]-[A-Za-z0-9_-]{8,80}\.json$/.test(f.getName()))all.push(JSON.parse(f.getBlob().getDataAsString('UTF-8')));}return all.sort(function(a,b){return b.submittedAt.localeCompare(a.submittedAt);});}
+function records_(){var files=folder_().getFiles(),all=[];while(files.hasNext()){var f=files.next();if(/^0[1-8]-[A-Za-z0-9_-]{8,80}\.json$/.test(f.getName()))all.push(JSON.parse(f.getBlob().getDataAsString('UTF-8')));}return all.sort(function(a,b){return b.submittedAt.localeCompare(a.submittedAt);});}
 function publicRecord_(r){return {id:r.id,group:r.group,title:r.title,theme:r.theme,submittedAt:r.submittedAt,status:r.status,version:r.version||null,versionId:r.versionId||null,digest:r.digest,reason:r.reason||'',url:r.status==='published'?r.url:null};}
 function inspectUpload_(data){
   var title=text_(data.title,'作品名稱',80),theme=text_(data.theme,'主題',80),filename=String(data.filename||'');
@@ -120,7 +120,7 @@ function initializePublisher(){requireTeacher_();return setupPublisher_();}
 function setupPublisher_(){
   var p=properties_();if(!p.getProperty('QUEUE_FOLDER_ID'))p.setProperty('QUEUE_FOLDER_ID',DriveApp.createFolder('鯉魚創客作品_私有待審核').getId());
   if(!p.getProperty('TEACHER_EMAILS')){var email=Session.getEffectiveUser().getEmail();if(email)p.setProperty('TEACHER_EMAILS',email);}
-  for(var i=1;i<=6;i++){var g=('0'+i).slice(-2);if(!p.getProperty('CODE_'+g))p.setProperty('CODE_'+g,Utilities.getUuid().replace(/-/g,''));}
+  for(var i=1;i<=8;i++){var g=('0'+i).slice(-2);if(!p.getProperty('CODE_'+g))p.setProperty('CODE_'+g,Utilities.getUuid().replace(/-/g,''));}
   if(!p.getProperty('UPLOADS_OPEN'))p.setProperty('UPLOADS_OPEN','false');
   return '初始化完成。請在指令碼屬性確認教師帳號、GitHub 設定與各組上傳碼，再部署。';
 }
