@@ -2,6 +2,8 @@ import qrcode from '../../src/vendor/qrcode.mjs';
 const digest=async bytes=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))].map(x=>x.toString(16).padStart(2,'0')).join('');
 const baseHeaders={'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-store','Cross-Origin-Opener-Policy':'same-origin'};
 export const GAME_CSP="sandbox allow-scripts allow-modals allow-downloads allow-popups; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
+// 第三組使用獨立對手視窗；新文件仍由自己的回應標頭強制隔離。
+export const GAME_POPUP_CSP=GAME_CSP.replace('allow-popups;','allow-popups allow-popups-to-escape-sandbox;');
 function reply(body,status=200,type='application/json; charset=utf-8',headers={}){return new Response(typeof body==='string'?body:JSON.stringify(body),{status,headers:{...baseHeaders,'Content-Type':type,...headers}});}
 const validItem=g=>g&&/^0[1-8]$/.test(g.group)&&['deploying','published','withdrawn'].includes(g.status)&&typeof g.title==='string'&&g.title.length<=80&&typeof g.theme==='string'&&g.theme.length<=80&&/^[a-f0-9]{40}$/.test(g.commit)&&/^[a-f0-9]{64}$/.test(g.digest)&&/^[a-zA-Z0-9_-]{8,100}$/.test(g.versionId)&&Number.isInteger(g.version)&&g.version>0;
 const publishedItem=g=>g.status==='published'?g:g.status==='deploying'&&validItem(g.previous)&&g.previous.status==='published'&&g.previous.group===g.group?g.previous:null;
@@ -34,7 +36,7 @@ export async function handleRequest(request,env,fetcher=fetch){
   if(path.startsWith('/qr/')){if(item.status!=='published')return reply({error:'作品尚未完成發布'},404);const qr=qrcode(0,'M');qr.addData(`${url.origin}/group${group}/`);qr.make();return reply(qr.createSvgTag({cellSize:6,margin:24}),200,'image/svg+xml',cors);}
   let bytes;try{const raw=await fetcher(`https://raw.githubusercontent.com/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/${item.commit}/group${group}/index.html`,{cf:{cacheTtl:0}});if(!raw.ok)throw Error();bytes=await raw.arrayBuffer();if(bytes.byteLength>2000000||await digest(bytes)!==item.digest)throw Error();}catch{return reply({error:'這個版本尚未就緒，請稍後再試'},503);}
   if(path.endsWith('/version.json'))return reply({group,version:item.version,versionId:item.versionId,digest:item.digest,status:item.status},200,undefined,cors);
-  return new Response(request.method==='HEAD'?null:bytes,{headers:{...baseHeaders,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':GAME_CSP,'Permissions-Policy':'camera=(), microphone=(), geolocation=(), usb=(), serial=()','X-Work-Version':item.versionId,'X-Work-Digest':item.digest}});
+  return new Response(request.method==='HEAD'?null:bytes,{headers:{...baseHeaders,'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':group==='03'?GAME_POPUP_CSP:GAME_CSP,'Permissions-Policy':'camera=(), microphone=(), geolocation=(), usb=(), serial=()','X-Work-Version':item.versionId,'X-Work-Digest':item.digest}});
 }
 // Cloudflare 的第三參數是 ExecutionContext，不是測試用 fetcher。
 export default {fetch(request,env){return handleRequest(request,env);}};
