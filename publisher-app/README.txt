@@ -3,7 +3,7 @@
 檔案：Code.gs、Index.html、Admin.html、appsscript.json。
 所有設定都在老師自己的「指令碼屬性」，此交付包不包含憑證。
 
-1. 建立 Apps Script 專案，加入上述檔案。先在指令碼屬性設定 TEACHER_EMAILS 為本人的 Google 帳號，再由編輯器執行 initializePublisher，初始化私有待審核資料夾與六組上傳碼；預設暫停收件。
+1. 建立 Apps Script 專案，加入上述檔案。先在指令碼屬性設定 TEACHER_EMAILS 為本人的 Google 帳號，再由編輯器執行 initializePublisher，初始化私有待審核資料夾與八組上傳碼；預設暫停收件。
 2. 指令碼屬性：
    GITHUB_OWNER = lester47
    GITHUB_REPO = student-games
@@ -11,7 +11,7 @@
    GITHUB_TOKEN = 老師親自在 GitHub 建立的 Fine-grained Token，只限定 student-games，Contents 讀寫，短期到期。
    TEACHER_EMAILS = 可審核作品的 Google 帳號，逗號分隔。
    QUEUE_FOLDER_ID = 初始化自動產生，不公開。
-   CODE_01 至 CODE_06 = 初始化自動產生，各組不同，私下發給對應小組。
+   CODE_01 至 CODE_08 = 初始化自動產生，各組不同，私下發給對應小組。
 3. 部署為網頁應用程式，執行身分為老師。存取範圍依校內政策；由老師本人完成 Google 授權。取得 /exec 網址。
 4. 教師頁為 /exec?mode=admin；後端必須能讀到授權教師 email。無法確認身分會拒絕操作，不能改成只隱藏按鈕。
 5. 課程 src/config/publisher.js 的 publisherUrl 必須在完成正式測試後填入 /exec 網址。

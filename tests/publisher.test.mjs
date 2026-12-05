@@ -11,7 +11,7 @@ const html='<html lang="zh-Hant"><body>第一版：海洋遊戲</body></html>',b
 export function runtime(){
  let time=Date.parse('2026-12-04T02:00:00Z'),teacher='teacher@example.test',githubFailure=false,hostDelay=false,seq=0;
  const props=new Map([['TEACHER_EMAILS','teacher@example.test'],['GITHUB_OWNER','school'],['GITHUB_REPO','student-games'],['GITHUB_TOKEN','private-test-token'],['WORKS_BASE_URL','https://works.example.workers.dev'],['UPLOADS_OPEN','true'],['QUEUE_FOLDER_ID','queue']]);
- for(let i=1;i<=6;i++)props.set('CODE_0'+i,'secret-group-0'+i);
+ for(let i=1;i<=8;i++)props.set('CODE_0'+i,'secret-group-0'+i);
  const store={getProperty:k=>props.get(k)||null,setProperty(k,v){props.set(k,String(v));return this;},deleteProperty:k=>props.delete(k)};
  const iterator=a=>{let i=0;return {hasNext:()=>i<a.length,next:()=>a[i++]};};
  const files=new Map(),githubFiles=new Map(),snapshots=new Map();
@@ -22,7 +22,7 @@ export function runtime(){
   const u=new URL(url);
   if(u.hostname==='api.github.com'){
    if(githubFailure)return response(401,{message:'private-test-token must never be returned'});
-   const path=u.pathname.split('/contents/')[1];assert.match(path,/^(catalog\.json|group0[1-6]\/index\.html)$/);
+   const path=u.pathname.split('/contents/')[1];assert.match(path,/^(catalog\.json|group0[1-8]\/index\.html)$/);
    const old=githubFiles.get(path);
    if(!options.method)return old?response(200,{sha:old.sha,content:old.bytes.toString('base64')}):response(404,{});
    const body=JSON.parse(options.payload);if(old&&body.sha!==old.sha)return response(409,{});
@@ -33,7 +33,7 @@ export function runtime(){
    if(hostDelay)return response(503,{});
    const catalog=JSON.parse(githubFiles.get('catalog.json')?.bytes.toString()||'{"groups":[]}');
    if(u.pathname==='/catalog.json')return response(200,{schema:1,groups:catalog.groups.filter(g=>g.status==='published')});
-   const group=u.pathname.match(/group(0[1-6])/)[1],item=catalog.groups.find(g=>g.group===group);
+   const group=u.pathname.match(/group(0[1-8])/)[1],item=catalog.groups.find(g=>g.group===group);
    if(!item||item.status==='withdrawn')return response(410,{});
    const artifact=snapshots.get(item.commit)?.get('group'+group+'/index.html');
    if(!artifact)return response(503,{});
@@ -62,3 +62,5 @@ test('新版仍在確認時，公開網址與展示牆保留舊版，只有指�
 test('目錄依最新公開 Git ref 的固定 commit 讀取，缺 main 時不沿用舊目錄',async()=>{const calls=[],env={GITHUB_OWNER:'school',GITHUB_REPO:'student-games'},head='e'.repeat(40);const fetcher=async(url,options)=>{calls.push(url);assert.equal(options.cf.cacheTtl,-1);return url.includes('/info/refs?')?new Response('003d'+head+' refs/heads/main\n'):new Response(JSON.stringify({schema:1,groups:[]}));};assert.equal((await handleRequest(new Request('https://works.example.workers.dev/catalog.json'),env,fetcher)).status,200);assert.ok(calls[1].includes('/'+head+'/catalog.json'));assert.equal((await handleRequest(new Request('https://works.example.workers.dev/catalog.json'),env,async()=>new Response('no main'))).status,503);});
 
 test('編輯器初始化入口同樣驗證教師，學生不能建立或讀取管理設定',()=>{const r=runtime();r.setTeacher('student@example.test');assert.throws(()=>r.context.initializePublisher(),/教師/);r.setTeacher('teacher@example.test');assert.match(r.context.initializePublisher(),/初始化完成/);});
+
+test('第七八組可以獨立提交與核准，超出八組仍拒絕',()=>{const r=runtime();for(const group of ['07','08']){const first=r.context.submitWork(r.submission(group));assert.equal(first.group,group);assert.equal(r.context.adminReview({id:first.id,action:'approve',confirm:true}).status,'published');assert.ok(r.githubFiles.has('group'+group+'/index.html'));}assert.throws(()=>r.context.submitWork(r.submission('09')),/第八組/);});
