@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
-import studentWorker,{handleRequest,GAME_CSP} from '../student-host/src/worker.js';
+import studentWorker,{handleRequest,GAME_CSP,GAME_POPUP_CSP} from '../student-host/src/worker.js';
 import {tasks} from '../src/data/tasks.js';
 import {publicationChecks,week4Reflections} from '../src/data/week4.js';
 const source=await readFile(new URL('../publisher-app/Code.gs',import.meta.url),'utf8');
@@ -64,3 +64,5 @@ test('目錄依最新公開 Git ref 的固定 commit 讀取，缺 main 時不沿
 test('編輯器初始化入口同樣驗證教師，學生不能建立或讀取管理設定',()=>{const r=runtime();r.setTeacher('student@example.test');assert.throws(()=>r.context.initializePublisher(),/教師/);r.setTeacher('teacher@example.test');assert.match(r.context.initializePublisher(),/初始化完成/);});
 
 test('第七八組可以獨立提交與核准，超出八組仍拒絕',()=>{const r=runtime();for(const group of ['07','08']){const first=r.context.submitWork(r.submission(group));assert.equal(first.group,group);assert.equal(r.context.adminReview({id:first.id,action:'approve',confirm:true}).status,'published');assert.ok(r.githubFiles.has('group'+group+'/index.html'));}assert.throws(()=>r.context.submitWork(r.submission('09')),/第八組/);});
+
+test('第三組對手新視窗不繼承開啟者sandbox，但每份遊戲回應仍強制opaque隔離',async()=>{const record={group:'03',title:'便當星球',theme:'美食',version:1,versionId:'group03-popup-test',commit:'a'.repeat(40),digest:digest(bytes),updatedAt:new Date().toISOString(),status:'published'};const fetcher=async url=>url.includes('/info/refs?')?new Response('003d'+'d'.repeat(40)+' refs/heads/main\n'):url.endsWith('/catalog.json')?new Response(JSON.stringify({schema:1,groups:[record]})):new Response(bytes);const r=await handleRequest(new Request('https://works.example.workers.dev/group03/'),{GITHUB_OWNER:'school',GITHUB_REPO:'student-games'},fetcher);assert.equal(r.status,200);const csp=r.headers.get('Content-Security-Policy');assert.equal(csp,GAME_POPUP_CSP);assert.ok(csp.startsWith('sandbox '));assert.ok(!csp.includes('allow-same-origin'));assert.ok(csp.includes("connect-src 'none'"));assert.equal(r.headers.get('Cross-Origin-Opener-Policy'),'same-origin');assert.ok(!GAME_CSP.includes('allow-popups-to-escape-sandbox'));});
